@@ -32,6 +32,11 @@ class ComparisonsController < ApplicationController
     @user_charts   = build_user_pie_charts(pdf_counts, tracker_counts)
     @loss_total    = calculate_loss(@date, @date)
     @comparison    = build_comparison_rows(pdf_counts, tracker_counts) if @selected_pdf
+
+    @tracker_chart_data = Tracker
+  .where(date: @date)
+  .group(:counter)
+  .count
   end
  
   def week
@@ -130,7 +135,7 @@ class ComparisonsController < ApplicationController
           .where.not(counted: nil)
           .where.not(sss_inv_count: nil)
           .where.not(price: nil)
-          .sum("(counted - sss_inv_count) * price")
+          .sum("(counted - sss_inv_count).abs * price")
           .round(2)
   end
  

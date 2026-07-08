@@ -1,5 +1,6 @@
 <%# app/views/comparisons/day.html.erb %>
 
+
 <h1>Daily Comparison <%= @store.Storename %> </h2>
 
 <div class="row">
@@ -11,31 +12,21 @@
     <% end %>
   </div>
 
-    <%= render "comparisons/counter_nav", store: @store, user_id: @user_id %>
 
+
+   
+    
+       <%= render "comparisons/counter_nav", store: @store, user_id: @user_id %>
+     
+   
 </div>
 
+<div class="row m-0 p-0">
 
+    <div class="card col-3">
 
-
-  <%= render "error_chart", chart_data: @chart_data, period_label: @period_label, user_charts: @user_charts, loss_total: @loss_total %>
-
-
-
-
-
-<% if @pdf_imports_for_date.count > 1 && @selected_pdf.nil? %>
-  <h3>Multiple PDFs for this date — pick one:</h3>
-  <ul>
-    <% @pdf_imports_for_date.each do |pdf| %>
-      <li>
-        <%= link_to "Imported #{pdf.created_at.strftime('%Y-%m-%d %H:%M')}",
-              day_store_comparisons_path(@store, date: @date, pdf_import_id: pdf.id) %>
-      </li>
-    <% end %>
-  </ul>
-<% elsif @comparison %>
-  <table border="1" cellpadding="8" cellspacing="0">
+      <% if !@comparison.nil? %>
+  <table border="1"  cellspacing="0">
     <thead>
       <tr><th>User ID</th><th>PDF Count</th><th>Tracker Count</th></tr>
     </thead>
@@ -51,5 +42,55 @@
   </table>
 <% end %>
 
+      </div>
+
+    <div class="card col-5">
+      <%= column_chart @tracker_chart_data %>
+    </div>
+
+  </div>
+
+  
+    <h3>Accuracy by User ID</h3>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1rem;">
+
+      <% @user_charts.each do |user_id, data| %>
+        <% counter = Counter.find_or_create_by(store_id: @store.id, user_id: user_id) %>
+
+        <% is_red =
+             !counter.no_cert? &&
+             (counter.counter_cert_training.blank? ||
+              counter.counter_cert_training > 1.year.from_now)
+        %>
+
+        <div style="min-width: 220px;">
+          <div class="card">
+
+            <h4 style="text-align: center; margin-bottom: 0.5rem;">
+              <%= link_to user_id,
+                          counter_path(counter),
+                          class: is_red ? "text-danger" : "" %>
+            </h4>
+
+            <%= pie_chart data,
+                  colors: ["#2ecc71", "#e74c3c"],
+                  legend: true,
+                  height: "200px" %>
+
+            <p style="text-align: center; font-size: 0.85rem; color: #555;">
+              <%= data["Accurate"] %> accurate / <%= data["Inaccurate"] %> inaccurate
+            </p>
+
+          </div>
+        </div>
+      
+<% end %>
+
+
+
 <br>
 <%= link_to "Back to Store", @store %>
+
+<h1><%= @comparison %></h1> 
+<h1><%= @comparison %></h1> 

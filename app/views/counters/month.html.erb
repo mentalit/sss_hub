@@ -1,13 +1,26 @@
-<h1><%= @counter.user_id %></h1>
+<div class="row">
+  <div class="col-3">
+    <h1><%= @counter.user_id %></h1>
+  </div>
+
+<div class="col-7">
+    Certified on <%= @counter.counter_cert_training %>
+</div>
+  
+  </div>
 
 <div class="row">
-  <div class="card col-2">
-    <%= form_with url: counter_month_path(@counter), method: :get do |f| %>
-      <%= f.month_field :month, value: @date&.strftime("%Y-%m") %>
+  <div class="col-2">
+    <%= form_with url: counter_day_path(@counter), method: :get do |f| %>
+      <%= f.date_field :date, value: @date %>
       <%= f.submit "Go" %>
     <% end %>
   </div>
+
+ <div class="col-10">
   <%= render "counters/nav" %>
+
 </div>
 
+</div>
 <%= render "comparisons/error_chart", chart_data: @chart_data, period_label: @period_label, user_charts: @user_charts, loss_total: @loss_total %>

@@ -9,7 +9,7 @@
    
 
  
-   <div class="col-7">
+   <div class="col-10">
     <div class="card col-2">
     <%= form_with url: counter_path(@counter), method: :get do |f| %>
       <%= f.date_field :date, value: @date %>
@@ -18,13 +18,11 @@
     </div>
    <%= render "counters/nav" %>
   </div>
-</div>
 
 
 
-<div class="row">
- 
-</div>
+
+
 
 <%= render "comparisons/error_chart", chart_data: @chart_data, period_label: @period_label, user_charts: @user_charts, loss_total: @loss_total %>
 
@@ -33,3 +31,5 @@
   <%= link_to "Back to counters", store_counters_path(@store) %>
   <%= button_to "Destroy", @counter, method: :delete %>
 </div> 
+
+

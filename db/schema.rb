@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_15_215343) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_30_231438) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,6 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_15_215343) do
     t.integer "sss_inv_count"
     t.bigint "store_id", null: false
     t.datetime "updated_at", null: false
+    t.index ["store_id", "date", "art_num", "counter"], name: "index_trackers_on_store_date_artnum_counter", unique: true
     t.index ["store_id"], name: "index_trackers_on_store_id"
   end
 

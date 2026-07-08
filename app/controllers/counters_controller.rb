@@ -103,6 +103,11 @@ end
   )
 
   @period_label = @date.strftime("%B %d, %Y")
+
+  @tracker_chart_data = Tracker
+  .where(date: @date)
+  .group(:counter)
+  .count
 end
 
   def week
