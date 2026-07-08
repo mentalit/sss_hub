@@ -27,6 +27,15 @@ class ComparisonsController < ApplicationController
     tracker_total = tracker_counts.values.sum
     pdf_total     = @selected_pdf ? @selected_pdf.user_counts.values.sum : 0
     pdf_counts    = @selected_pdf ? @selected_pdf.user_counts : {}
+
+    @tracker_percentage =
+  if pdf_total.positive?
+    (tracker_total.to_f / pdf_total * 100).round(2)
+  else
+    0
+  end
+
+  @trackers = @store.trackers.where(date: @date)
  
     @chart_data    = { @date.strftime("%b %d") => percentage(tracker_total, pdf_total) }
     @user_charts   = build_user_pie_charts(pdf_counts, tracker_counts)

@@ -1,7 +1,15 @@
 <%# app/views/comparisons/day.html.erb %>
 
+<div class="row">
+<div class="col-8">
+  <h1>Daily Comparison <%= @store.Storename %> </h2>
+</div>
 
-<h1>Daily Comparison <%= @store.Storename %> </h2>
+<div class="col-4">
+  <%= link_to "Back to Store", @store %>
+</div>
+
+</div>
 
 <div class="row">
 
@@ -23,7 +31,14 @@
 
 <div class="row m-0 p-0">
 
-    <div class="card col-3">
+<div class="card col-1">
+    <div class="card-header">
+      Percentage Wrong 
+    </div>
+      <h1><%= @tracker_percentage %>%</h1>
+</div>
+
+    <div class="card col-2">
 
       <% if !@comparison.nil? %>
   <table border="1"  cellspacing="0">
@@ -44,7 +59,7 @@
 
       </div>
 
-    <div class="card col-5">
+    <div class="card col-8">
       <%= column_chart @tracker_chart_data %>
     </div>
 
@@ -87,10 +102,30 @@
       
 <% end %>
 
-
+</div>
 
 <br>
-<%= link_to "Back to Store", @store %>
 
-<h1><%= @comparison %></h1> 
-<h1><%= @comparison %></h1> 
+
+
+
+<table>
+  <tr>  
+    <th>Art No</th>
+    <th>Art Name</th>
+    <th>Counter</th>
+    <th>Comment</th>
+  </tr>
+
+  <% @trackers.each do |x| %>
+    <tr>  
+      <td><%= x.art_num %></td>
+      <td><%= x.art_name %></td>
+      <td><%= x.counter %></td>
+      <td><%= x.comment %></td>
+    </tr>
+  <% end %>
+</table>
+
+
+
