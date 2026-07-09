@@ -1,0 +1,66 @@
+<%# app/views/comparisons/_period_results.html.erb %>
+<%#
+  Shared results body — identical to the day layout, fed per-period data.
+  Every action sets these via assign_period_results:
+    @tracker_percentage, @comparison, @tracker_chart_data, @user_charts, @trackers
+%>
+<div class="row g-0 m-0 p-0">
+  <div class="card col-3 m-2 p-0">
+    <div class="card-header">Percentage Wrong</div>
+    <h1 style="margin: 0;"><%= @tracker_percentage %>%</h1>
+  </div>
+  <div class="card col-8 m-2 p-0">
+    <%= column_chart @tracker_chart_data %>
+  </div>
+</div>
+
+
+<div style="display: flex; gap: 0; align-items: flex-start; margin: 0; padding: 0;">
+  <div style="display: flex; flex-wrap: wrap; gap: 0; width: fit-content; margin: 0; padding: 0;">
+    <% @user_charts.each do |user_id, data| %>
+      <% counter = Counter.find_or_create_by(store_id: @store.id, user_id: user_id) %>
+      <% is_red =
+           !counter.no_cert? &&
+           (counter.counter_cert_training.blank? ||
+            counter.counter_cert_training > 1.year.from_now)
+      %>
+      <div style="max-width: 220px; margin: 0; padding: 0;">
+        <div class="card m-2 p-0">
+          <h4 style="text-align: center; margin: 0;">
+            <%= link_to user_id,
+                        counter_path(counter),
+                        class: is_red ? "text-danger" : "" %>
+          </h4>
+          <%= pie_chart data,
+                colors: ["#2ecc71", "#e74c3c"],
+                legend: true,
+                height: "200px" %>
+          <p style="text-align: center; font-size: 0.85rem; color: #555; margin: 0;">
+            <%= data["Accurate"] %> accurate / <%= data["Inaccurate"] %> inaccurate
+          </p>
+        </div>
+      </div>
+    <% end %>
+  </div>
+  <div class="card m-0 p-0" style="flex: 0 0 auto;">
+  <% unless @comparison.nil? %>
+    <table border="1" cellspacing="0" style="margin: 0; font-size: 1rem;">
+      <thead>
+        <tr>
+          <th style="padding: 0;">User ID</th>
+          <th style="padding: 0;">Counts</th>
+          <th style="padding: 0;">Wrong</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @comparison.each do |row| %>
+          <tr>
+            <td style="padding: 0;"><%= row[:user_id] %></td>
+            <td style="padding: 0; text-align: center;"><%= row[:pdf_count] %></td>
+            <td style="padding: 0; text-align: center;"><%= row[:tracker_count] %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</div>

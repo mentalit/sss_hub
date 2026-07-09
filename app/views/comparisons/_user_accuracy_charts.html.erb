@@ -1,0 +1,33 @@
+<%# app/views/comparisons/_user_accuracy_charts.html.erb %>
+<%# locals: (store:, user_charts:) %>
+<%#
+  "Accuracy by User ID" pie-chart grid.
+  Shared by day / week / month / year / life.
+%>
+<h3>Accuracy by User ID</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1rem;">
+  <% user_charts.each do |user_id, data| %>
+    <% counter = Counter.find_or_create_by(store_id: store.id, user_id: user_id) %>
+    <% is_red =
+         !counter.no_cert? &&
+         (counter.counter_cert_training.blank? ||
+          counter.counter_cert_training > 1.year.from_now)
+    %>
+    <div style="min-width: 220px;">
+      <div class="card">
+        <h4 style="text-align: center; margin-bottom: 0.5rem;">
+          <%= link_to user_id,
+                      counter_path(counter),
+                      class: is_red ? "text-danger" : "" %>
+        </h4>
+        <%= pie_chart data,
+              colors: ["#2ecc71", "#e74c3c"],
+              legend: true,
+              height: "200px" %>
+        <p style="text-align: center; font-size: 0.85rem; color: #555;">
+          <%= data["Accurate"] %> accurate / <%= data["Inaccurate"] %> inaccurate
+        </p>
+      </div>
+    </div>
+  <% end %>
+</div>

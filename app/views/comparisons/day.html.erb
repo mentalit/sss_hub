@@ -1,18 +1,14 @@
 <%# app/views/comparisons/day.html.erb %>
-
 <div class="row">
-<div class="col-8">
-  <h1>Daily Comparison <%= @store.Storename %> </h2>
-</div>
-
-<div class="col-4">
-  <%= link_to "Back to Store", @store %>
-</div>
-
+  <div class="col-8">
+    <h1>Daily Comparison <%= @store.Storename %></h1>
+  </div>
+  <div class="col-4">
+    <%= link_to "Back to Store", @store %>
+  </div>
 </div>
 
 <div class="row">
-
   <div class="card col-2">
     <%= form_with url: day_store_comparisons_path(@store), method: :get do |f| %>
       <%= f.date_field :date, value: @date %>
@@ -20,112 +16,7 @@
     <% end %>
   </div>
 
-
-
-   
-    
-       <%= render "comparisons/counter_nav", store: @store, user_id: @user_id %>
-     
-   
+  <%= render "comparisons/counter_nav", store: @store, user_id: @user_id %>
 </div>
 
-<div class="row m-0 p-0">
-
-<div class="card col-1">
-    <div class="card-header">
-      Percentage Wrong 
-    </div>
-      <h1><%= @tracker_percentage %>%</h1>
-</div>
-
-    <div class="card col-2">
-
-      <% if !@comparison.nil? %>
-  <table border="1"  cellspacing="0">
-    <thead>
-      <tr><th>User ID</th><th>PDF Count</th><th>Tracker Count</th></tr>
-    </thead>
-    <tbody>
-      <% @comparison.each do |row| %>
-        <tr>
-          <td><%= row[:user_id] %></td>
-          <td><%= row[:pdf_count] %></td>
-          <td><%= row[:tracker_count] %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-<% end %>
-
-      </div>
-
-    <div class="card col-8">
-      <%= column_chart @tracker_chart_data %>
-    </div>
-
-  </div>
-
-  
-    <h3>Accuracy by User ID</h3>
-
-    <div style="display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 1rem;">
-
-      <% @user_charts.each do |user_id, data| %>
-        <% counter = Counter.find_or_create_by(store_id: @store.id, user_id: user_id) %>
-
-        <% is_red =
-             !counter.no_cert? &&
-             (counter.counter_cert_training.blank? ||
-              counter.counter_cert_training > 1.year.from_now)
-        %>
-
-        <div style="min-width: 220px;">
-          <div class="card">
-
-            <h4 style="text-align: center; margin-bottom: 0.5rem;">
-              <%= link_to user_id,
-                          counter_path(counter),
-                          class: is_red ? "text-danger" : "" %>
-            </h4>
-
-            <%= pie_chart data,
-                  colors: ["#2ecc71", "#e74c3c"],
-                  legend: true,
-                  height: "200px" %>
-
-            <p style="text-align: center; font-size: 0.85rem; color: #555;">
-              <%= data["Accurate"] %> accurate / <%= data["Inaccurate"] %> inaccurate
-            </p>
-
-          </div>
-        </div>
-      
-<% end %>
-
-</div>
-
-<br>
-
-
-
-
-<table>
-  <tr>  
-    <th>Art No</th>
-    <th>Art Name</th>
-    <th>Counter</th>
-    <th>Comment</th>
-  </tr>
-
-  <% @trackers.each do |x| %>
-    <tr>  
-      <td><%= x.art_num %></td>
-      <td><%= x.art_name %></td>
-      <td><%= x.counter %></td>
-      <td><%= x.comment %></td>
-    </tr>
-  <% end %>
-</table>
-
-
-
+<%= render "comparisons/period_results" %>

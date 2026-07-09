@@ -1,21 +1,18 @@
 <%# app/views/comparisons/month.html.erb %>
-
-<h1>Monthly Comparison <%= @store.Storename %> </h2>
+<div class="row">
+  <div class="col-8"><h1>Monthly Comparison <%= @store.Storename %></h1></div>
+  <div class="col-4"><%= link_to "Back to Store", @store %></div>
+</div>
 
 <div class="row">
-
-  <div class="card col-2">
-    <%= form_with url: day_store_comparisons_path(@store), method: :get do |f| %>
-      <%= f.date_field :date, value: @date %>
+  <div class="card col-3">
+    <%= form_with url: month_store_comparisons_path(@store), method: :get do |f| %>
+      <%= f.month_field :month, value: params[:month] || Date.today.strftime("%Y-%m") %>
       <%= f.submit "Go" %>
     <% end %>
   </div>
 
-    <%= render "comparisons/counter_nav", store: @store, user_id: @user_id %>
-
+  <%= render "comparisons/counter_nav", store: @store, user_id: @user_id %>
 </div>
 
-<%= render "error_chart", chart_data: @chart_data, period_label: @period_label, user_charts: @user_charts, loss_total: @loss_total %>
-
-<br>
-<%= link_to "Back to Store", @store %>
+<%= render "comparisons/period_results" %>
