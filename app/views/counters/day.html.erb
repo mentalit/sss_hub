@@ -11,6 +11,8 @@
   </div>
 
 <div class="row">
+  
+
   <div class="col-2">
     <%= form_with url: counter_day_path(@counter), method: :get do |f| %>
       <%= f.date_field :date, value: @date %>
@@ -24,4 +26,30 @@
 </div>
 
 </div>
-<%= render "comparisons/error_chart", chart_data: @chart_data, period_label: @period_label, user_charts: @user_charts, loss_total: @loss_total %>
+
+<div class="row">
+  
+
+  <div class="card col-2">
+    <%= pie_chart @user_charts[@counter.user_id] %>
+  </div>
+
+  <div class="card col-2">
+  <div class="card-header">
+      % Incorrect
+  </div>
+
+   <h1> <%= @percentage %> </h1>
+</div>
+
+ <div class="card col-7">
+    <%= bar_chart @tracker_chart_data %>
+ </div>
+
+
+</div>
+
+
+
+
+

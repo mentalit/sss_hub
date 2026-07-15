@@ -92,22 +92,33 @@ end
     @counter.user_id
   )
 
-  @chart_data = {
-    @date.strftime("%b %d") => percentage(tracker, pdf)
-  }
+ @chart_data = {
+  @date.strftime("%b %d") => percentage(tracker, pdf)
+}
 
-  @loss_total = calculate_loss_for_user(
-    @date,
-    @date,
-    @counter.user_id
-  )
+@user_charts = build_single_user_pie(
+  @counter.user_id,
+  @date,
+  @date
+)
+
+@loss_total = calculate_loss_for_user(
+  @date,
+  @date,
+  @counter.user_id
+)
 
   @period_label = @date.strftime("%B %d, %Y")
 
-  @tracker_chart_data = Tracker
-  .where(date: @date)
-  .group(:counter)
-  .count
+ @tracker_chart_data = {
+  @date.strftime("%b %d") =>
+    @store.trackers
+          .where(counter: @counter.user_id)
+          .where(date: @date)
+          .count
+}
+
+@percentage = calculate_percentage_for_user(@counter.user_id, @date, @date)
 end
 
   def week
@@ -119,6 +130,11 @@ end
   @user_charts  = build_single_user_pie(@counter.user_id, start_date, end_date)
   @loss_total   = calculate_loss_for_user(start_date, end_date, @counter.user_id)
   @period_label = "#{@counter.user_id} – #{start_date.strftime('%b %d')} – #{end_date.strftime('%b %d, %Y')}"
+
+  @tracker_chart_data =
+  build_counter_totals_by_day(@counter.user_id, start_date, end_date)
+
+  @percentage = calculate_percentage_for_user(@counter.user_id, start_date, end_date)
 end
 
   def month
@@ -127,10 +143,18 @@ end
   end_date   = date.end_of_month
   @date      = date
 
+  @tracker_chart_data =
+  build_counter_totals_by_day(@counter.user_id, start_date, end_date)
+
   @chart_data   = build_counter_chart_by_day(@counter.user_id, start_date, end_date)
   @user_charts  = build_single_user_pie(@counter.user_id, start_date, end_date)
   @loss_total   = calculate_loss_for_user(start_date, end_date, @counter.user_id)
   @period_label = "#{@counter.user_id} – #{date.strftime('%B %Y')}"
+
+  @tracker_chart_data =
+  build_counter_totals_by_day(@counter.user_id, start_date, end_date)
+
+  @percentage = calculate_percentage_for_user(@counter.user_id, start_date, end_date)
 end
 
   def year
@@ -150,6 +174,11 @@ end
   @user_charts  = build_single_user_pie(@counter.user_id, start_date, end_date)
   @loss_total   = calculate_loss_for_user(start_date, end_date, @counter.user_id)
   @period_label = "#{@counter.user_id} – FY #{start_date.strftime('%b %Y')} – #{end_date.strftime('%b %Y')}"
+
+  @tracker_chart_data =
+  build_counter_totals_by_month(@counter.user_id, start_date, end_date)
+
+  @percentage = calculate_percentage_for_user(@counter.user_id, start_date, end_date)
 end
 
   def life
@@ -160,6 +189,31 @@ end
   @user_charts  = build_single_user_pie(@counter.user_id, first_date, last_date)
   @loss_total   = calculate_loss_for_user(first_date, last_date, @counter.user_id)
   @period_label = "#{@counter.user_id} – All Time"
+
+  @tracker_chart_data =
+  build_counter_totals_by_month(@counter.user_id, first_date, last_date)
+
+  @percentage = calculate_percentage_for_user(@counter.user_id, start_date, end_date)
+end
+
+def build_counter_totals_by_day(user_id, start_date, end_date)
+  totals = @store.trackers
+                 .where(counter: user_id)
+                 .where(date: start_date..end_date)
+                 .group(:date)
+                 .count
+
+  (start_date..end_date).each_with_object({}) do |date, hash|
+    hash[date.strftime("%b %d")] = totals[date] || 0
+  end
+end
+
+def build_counter_totals_by_month(user_id, start_date, end_date)
+  @store.trackers
+        .where(counter: user_id)
+        .where(date: start_date..end_date)
+        .group_by_month(:date, format: "%b %Y")
+        .count
 end
 
   #############################################################################################
@@ -170,6 +224,13 @@ end
 
 
     #######################################################################
+
+    def calculate_percentage_for_user(user_id, start_date, end_date)
+      pdf = aggregated_pdf_counts_for_user(start_date, end_date, user_id)
+      tracker = aggregated_tracker_counts_for_user(start_date, end_date, user_id)
+
+      percentage(tracker, pdf)
+    end
 
       def aggregated_pdf_counts_for_user(start_date, end_date, user_id)
     @store.pdf_imports

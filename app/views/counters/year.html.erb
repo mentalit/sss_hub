@@ -16,4 +16,45 @@
 </div>
 
 </div>
-<%= render "comparisons/error_chart", chart_data: @chart_data, period_label: @period_label, user_charts: @user_charts, loss_total: @loss_total %>
+
+ <div class="row">
+<div class="card col-2">
+  <div class="card-header">
+      % Incorrect
+  </div>
+
+   <h1> <%= @percentage %> </h1>
+</div>
+
+<div class="card col-5">
+  <div class="card-header">
+      Percents By Time
+  </div> 
+
+  
+    
+    <%= line_chart @chart_data %>
+
+</div>
+
+<div class="card col-3">
+
+       <div class="card-header">
+      Percents By Time
+  </div> 
+
+  <%= pie_chart @user_charts[@counter.user_id] %>
+</div>
+</div>
+
+<div class="card">
+  <%= bar_chart @chart_data,
+        suffix: "%",
+        min: 0,
+        max: 100 %>s
+</div>
+
+
+
+
+
